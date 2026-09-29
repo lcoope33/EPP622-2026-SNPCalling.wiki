@@ -32,8 +32,9 @@ mkdir -p Data/bcftools_output/filtered
 ```
 Symbolically link provided files to Data directory
 ```bash
-ln -s /lustre/isaac24/proj/UTK0505/test2/reads
-ln -s /lustre/isaac24/proj/UTK0505/test2/ref
+cd Data
+ln -s /lustre/isaac24/proj/UTK0505/test2/reads/*.gz .
+ln -s /lustre/isaac24/proj/UTK0505/test2/ref/sacCer3.fa* .
 ```
 
 ## Step 1: Quality Control (FastQC + MultiQC)
