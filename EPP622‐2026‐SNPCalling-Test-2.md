@@ -48,11 +48,12 @@ do
 done
 
 multiqc fastqc_output -o fastqc_output
+mv fastqc_output/multiqc_report.html fastqc_output/multiqc_report_fastqc.html
 ```
 
 ### Results
 
-MultiQC report path and name: `_______`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastqc_output/multiqc_report_fastqc.html`
 
 | Sample | Total reads | Quality issues? | Average Genome Coverage |
 | --- | --- | --- | --- |
@@ -79,7 +80,7 @@ do
         --out1 fastp_output/${basename}_R1.trimmed.fastq.gz \
         --in2 "${basename}_R2.fastq.gz" \
         --out2 fastp_output/${basename}_R2.trimmed.fastq.gz \
-        --trim_poly_g
+        --trim_poly_g \
         --detect_adapter_for_pe \
         --thread 2 \
         --json fastp_output/${basename}_R1.fastp.json \
@@ -88,10 +89,11 @@ do
 done
 
 multiqc fastp_output -o fastp_output
+mv fastp_output/multiqc_report.html fastp_output/multiqc_report_fastp.html
 ```
 ### Results
 
-MultiQC report path and name: `_______`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastp_output/multiqc_report_fastp.html`
 
 | Sample | Reads before | Reads after | Mean length before | Mean length after | Average Genome Coverage After |
 | --- | --- | --- | --- | --- | --- |
@@ -102,20 +104,12 @@ MultiQC report path and name: `_______`
 
 ## Step 3: Alignment (bwa-mem2 + samtools)
 
-### Commands
-Comments 
+I find it easier to ``nano`` a script file ``bwa_mem.sh`` and insert the code below. 
+Run via ``bash bwa_mem.sh``
 
 ```bash
-# 03a Index genome
-GENOME="Fraxinus_pennsylvanica_PE-57.fasta"
-
-# BWA-MEM2 index
-# bwa-mem2 index "$GENOME"
-
-# Samtools FASTA index
-if [ ! -f "${GENOME}.fai" ]; then
-    samtools faidx "$GENOME"
-fi
+# 03a Index genome if needed
+GENOME="sacCer3.fa"
 
 ##BWA-mem2
 
@@ -151,11 +145,12 @@ do
 done
 
 multiqc bwa_output -o bwa_output
+mv bwa_output/multiqc_report.html bwa_output/multiqc_report_bwamem.html
 ```
 
 
 ### Results
-MultiQC report path and name: `_______`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastp_output/multiqc_report_bwamem.html`
 
 | Sample | % mapped | % properly paired | Mean depth |
 | --- | --- | --- | --- |
@@ -171,8 +166,8 @@ MultiQC report path and name: `_______`
 Comments 
 
 ```bash
-GENOME="Fraxinus_pennsylvanica_PE-57.fasta"
-VCF_PREFIX="FP"
+GENOME="sacCer3.fa"
+VCF_PREFIX="sacCer3"
 
 echo "BAM files:"
 ls -lh bwa_output/*.sorted.bam
