@@ -144,6 +144,18 @@ do
     samtools index "bwa_output/${SAMPLE}.sorted.bam"
 done
 
+for bamfile in *bam
+do
+	# The ${VAR%pattern} syntax removes "pattern" from the END of the value.
+	SAMPLE=${bamfile%.sorted.bam}
+	echo $SAMPLE
+
+	samtools stats -@ 2 $bamfile > $SAMPLE.stats.txt
+	samtools flagstat -@ 2 $bamfile > $SAMPLE.flagstat.txt
+	samtools coverage $bamfile > $SAMPLE.coverage.txt
+
+done
+
 multiqc bwa_output -o bwa_output
 mv bwa_output/multiqc_report.html bwa_output/multiqc_report_bwamem.html
 ```
