@@ -1,13 +1,9 @@
-# Lab Notebook Wiki — Template
-
-**Instructions:** Copy each the template to your own github wiki. You are welcome to break into multiple pages if that makes it easier for you, just keep all the sections.
-
-**Every command must be copy-pasteable and complete.** Not `ran fastp on the samples`. The actual command, with the actual arguments, in a formatted code block.
+# SNP Calling Pipeline
 
 **Each command needs a comment.** What are you running and why? No need to be too long, but something like "Running FastQC to check the quality of the reads."
 
 
-Your Name: -
+Your Name: Lily Cooper
 
 Server: -
 
@@ -15,20 +11,42 @@ Repository URL: -
 
 ## Setup
 
-Create directory and symbolically link provided files.
+Create a conda environment and install needed packages.
 
 ```bash
-commands
+conda create --name snp_calling_pipe
+conda activate snp_calling_pipe
+conda install bioconda::fastqc bioconda::multiqc bioconda::bwa-mem2 bioconda::fastp bioconda::samtools bioconda::bcftools
+```
+Create directories
+Data directory will be the working directory where all codes are ran and where all linked files will live
+
+```bash
+mkdir Data
+mkdir -p Data/fastqc_output
+mkdir -p Data/fastp_output
+mkdir -p Data/bwa_output
+mkdir -p Data/bcftools_output
+mkdir -p Data/bcftools_output/normalized
+mkdir -p Data/bcftools_output/filtered
+```
+Symbolically link provided files to Data directory
+```bash
+ln -s /lustre/isaac24/proj/UTK0505/test2/reads
+ln -s /lustre/isaac24/proj/UTK0505/test2/ref
 ```
 
 ## Step 1: Quality Control (FastQC + MultiQC)
 
-### Commands
+In the Data directory run FastQC on all sequences using:
 
-Comments 
+```bash
+for file in *fastq.gz
+do
+    fastqc -t 2 "$file" -o fastqc_output
+done
 
-```
-commands
+multiqc fastqc_output -o fastqc_output
 ```
 
 ### Results
@@ -44,16 +62,31 @@ MultiQC report path and name: `_______`
 
 ## Step 2: Read Trimming and Filtering (fastp)
 
-WARNING: Because these reads are simulated, fastp fails to identify that they need poly-G tail trimming. Turn that on with a flag.
-
 ADVICE: Its easier to compare the reads pre and post trimming if you run multiqc on the results of fastqc of the trimmed files (and do not use the .json files from fastp).
 
-### Commands
+Still in Data directory to run Fastp: 
 
-Comments 
+```bash
+for R1 in *_R1.fastq.gz
+do
+    basename=$(echo "$R1" | sed 's/_R1.fastq.gz//')
+    echo $R1
+    echo $basename
 
-```
-commands
+
+    fastp   --in1 "${basename}_R1.fastq.gz" \
+        --out1 fastp_output/${basename}_R1.trimmed.fastq.gz \
+        --in2 "${basename}_R2.fastq.gz" \
+        --out2 fastp_output/${basename}_R2.trimmed.fastq.gz \
+        --trim_poly_g
+        --detect_adapter_for_pe \
+        --thread 2 \
+        --json fastp_output/${basename}_R1.fastp.json \
+        --html fastp_output/${basename}_R1.fastp.html
+
+done
+
+multiqc fastp_output -o fastp_output
 ```
 ### Results
 
@@ -71,8 +104,52 @@ MultiQC report path and name: `_______`
 ### Commands
 Comments 
 
-```
-commands
+```bash
+# 03a Index genome
+GENOME="Fraxinus_pennsylvanica_PE-57.fasta"
+
+# BWA-MEM2 index
+# bwa-mem2 index "$GENOME"
+
+# Samtools FASTA index
+if [ ! -f "${GENOME}.fai" ]; then
+    samtools faidx "$GENOME"
+fi
+
+##BWA-mem2
+
+for R1 in fastp_output/*_R1.trimmed.fastq.gz
+do
+    # Get filename only
+    R1_FILENAME="${R1##*/}"
+
+    # Remove _R1.trimmed.fastq.gz to get sample name
+    SAMPLE="${R1_FILENAME%_R1.trimmed.fastq.gz}"
+    # Find corresponding R2
+    R2="fastp_output/${SAMPLE}_R2.trimmed.fastq.gz"
+
+    echo "Processing sample: $SAMPLE"
+    echo "R1: $R1"
+    echo "R2: $R2"
+
+    if [ ! -f "$R2" ]; then
+        echo "ERROR: R2 file not found: $R2"
+        continue
+    fi
+    bwa-mem2 mem \
+        -t 2 \
+        "$GENOME" \
+        "$R1" \
+        "$R2" \
+    | samtools sort \
+        -@ 2 \
+        -o "bwa_output/${SAMPLE}.sorted.bam" \
+        -
+
+    samtools index "bwa_output/${SAMPLE}.sorted.bam"
+done
+
+multiqc bwa_output -o bwa_output
 ```
 
 
@@ -92,8 +169,38 @@ MultiQC report path and name: `_______`
 
 Comments 
 
-```
-commands
+```bash
+GENOME="Fraxinus_pennsylvanica_PE-57.fasta"
+VCF_PREFIX="FP"
+
+echo "BAM files:"
+ls -lh bwa_output/*.sorted.bam
+
+
+bcftools mpileup \
+    -Ou \
+    -f "$GENOME" \
+    -q 20 \
+    -Q 20 \
+    -a FORMAT/DP,FORMAT/AD,FORMAT/SP \
+    bwa_output/*.sorted.bam \
+| bcftools call \
+    -m \
+    -v \
+    --ploidy 2 \
+    -Ob \
+    -o "bcftools_output/${VCF_PREFIX}.raw.vcf.gz"
+
+#Use if keeping indels
+#bcftools norm \
+#    -f "$GENOME" \
+#    -m -any \
+#    "bcftools_output/${VCF_PREFIX}.raw.vcf.gz" \
+#    -Oz \
+#    -o "bcftools_output/normalized/${VCF_PREFIX}.norm.vcf.gz"
+
+
+
 ```
 
 ### Results
@@ -117,13 +224,33 @@ Gentle: exclude variants with a QUAL less than 20 or less than 5 total read dept
 Stringent: exclude variants with a QUAL less than 30 or less than 10 total read depth across all samples or a site level mapping quality (root mean square) of less than 40
 
 ```bash
-#filtering gentle
-#filtering stringent
+# Gentle Filtering
+bcftools filter \
+    -i 'TYPE="snp"'
+    -e 'QUAL < 20 || FORMAT/DP < 5 || FORMAT/DP > 100' \
+    -s LOWQUAL \
+    -Oz \
+    -o "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
+    "bcftools_output/normalized/${VCF_PREFIX}_gentle.norm.vcf.gz"
+# Stringent Filtering
+bcftools filter \
+    -i 'TYPE="snp" & INFO/MQ>=40 & FORMAT/DP>=10'
+    -e 'QUAL < 30' \
+    -s LOWQUAL \
+    -Oz \
+    -o "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
+    "bcftools_output/normalized/${VCF_PREFIX}_stringent.norm.vcf.gz"
 ```
 
 ```bash
-# bcftools stats on gentle
-# bcftools stats on stringent
+# Gentle
+bcftools stats \
+    "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
+    > "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.stats.txt"
+#Stringent
+bcftools stats \
+    "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
+    > "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.stats.txt"
 ```
 
 ### Results
