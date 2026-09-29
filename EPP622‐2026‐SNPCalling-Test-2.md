@@ -108,10 +108,11 @@ I find it easier to ``nano`` a script file ``bwa_mem.sh`` and insert the code be
 Run via ``bash bwa_mem.sh``
 
 ```bash
-# 03a Index genome if needed
+# Index genome if needed
+
 GENOME="sacCer3.fa"
 
-##BWA-mem2
+## BWA-mem2
 
 for R1 in fastp_output/*_R1.trimmed.fastq.gz
 do
@@ -120,6 +121,7 @@ do
 
     # Remove _R1.trimmed.fastq.gz to get sample name
     SAMPLE="${R1_FILENAME%_R1.trimmed.fastq.gz}"
+
     # Find corresponding R2
     R2="fastp_output/${SAMPLE}_R2.trimmed.fastq.gz"
 
@@ -131,6 +133,7 @@ do
         echo "ERROR: R2 file not found: $R2"
         continue
     fi
+
     bwa-mem2 mem \
         -t 2 \
         "$GENOME" \
@@ -142,21 +145,39 @@ do
         -
 
     samtools index "bwa_output/${SAMPLE}.sorted.bam"
+
 done
 
-for bamfile in *bam
+
+## BAM statistics
+
+for bamfile in bwa_output/*.sorted.bam
 do
-	# The ${VAR%pattern} syntax removes "pattern" from the END of the value.
-	SAMPLE=${bamfile%.sorted.bam}
-	echo $SAMPLE
+    SAMPLE=$(basename "$bamfile" .sorted.bam)
 
-	samtools stats -@ 2 $bamfile > $SAMPLE.stats.txt
-	samtools flagstat -@ 2 $bamfile > $SAMPLE.flagstat.txt
-	samtools coverage $bamfile > $SAMPLE.coverage.txt
+    echo "Generating statistics for: $SAMPLE"
+
+    samtools stats \
+        -@ 2 \
+        "$bamfile" \
+        > "bwa_output/${SAMPLE}.stats.txt"
+
+    samtools flagstat \
+        -@ 2 \
+        "$bamfile" \
+        > "bwa_output/${SAMPLE}.flagstat.txt"
+
+    samtools coverage \
+        "$bamfile" \
+        > "bwa_output/${SAMPLE}.coverage.txt"
 
 done
+
+
+## MultiQC
 
 multiqc bwa_output -o bwa_output
+
 mv bwa_output/multiqc_report.html bwa_output/multiqc_report_bwamem.html
 ```
 
