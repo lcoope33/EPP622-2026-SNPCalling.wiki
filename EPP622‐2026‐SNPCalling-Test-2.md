@@ -55,7 +55,7 @@ mv fastqc_output/multiqc_report.html fastqc_output/multiqc_report_fastqc.html
 MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastqc_output/multiqc_report_fastqc.html`
 
 | Sample | Total reads | Total bases | Average read length | Quality Issues? |
-| --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | A | \- | \- | \- | \- |
 | B | \- | \- | \- | \- |
 | C | \- | \- | \- | \- |
@@ -95,11 +95,11 @@ mv fastp_output/multiqc_report.html fastp_output/multiqc_report_fastp.html
 MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastp_output/multiqc_report_fastp.html`
 
 | Sample | Total reads | Total bases | Average read length | Quality Issues? |
-| --- | --- | --- | --- |
-| A | \804650 | \120685966 | \150 | \- |
-| B | \160930 | \24138101 | \150 | \- |
-| C | \788629 | \99262858  | \150| \- |
-| D | \804650 | \120667096 | \150 | \- |
+| --- | --- | --- | --- | --- |
+| A | 804650 | 120685966 | 150 | - |
+| B | 160930 | 24138101 | 150 | \- |
+| C | 788629 | 99262858  | 150| \- |
+| D | 804650 | 120667096 | 150 | \- |
 
 | Sample | Reads before | Reads after | Mean length before | Mean length after | Average Genome Coverage After |
 | --- | --- | --- | --- | --- | --- |
