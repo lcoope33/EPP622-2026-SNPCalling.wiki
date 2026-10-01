@@ -5,7 +5,7 @@
 
 Your Name: Lily Cooper
 
-Server: -
+Server: Isaac
 
 Repository URL: -
 
@@ -308,13 +308,15 @@ ln -s /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf
 Example of how to run evaluate_snps_v4.py:
 
 ```bash
+#Gentle filtering check
 python3 evaluate_snps_v4.py \
-    --truth truth_snps.vcf --calls <yourvcffile> \
-    --all-samples --tag strict --outdir outdir
-```
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_gentle.filtered.vcf.gz \
+    --all-samples --tag strict --SNP_check SNP_check
 
-```
-code
+#Stringet filtering check
+python3 evaluate_snps_v4.py \
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_stringnet.filtered.vcf.gz \
+    --all-samples --tag strict --SNP_check SNP_check
 ```
 
 ## Directory structure
