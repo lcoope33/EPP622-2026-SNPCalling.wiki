@@ -27,7 +27,6 @@ mkdir -p Data/fastqc_output
 mkdir -p Data/fastp_output
 mkdir -p Data/bwa_output
 mkdir -p Data/bcftools_output
-mkdir -p Data/bcftools_output/normalized
 mkdir -p Data/bcftools_output/filtered
 ```
 Symbolically link provided files to Data directory
@@ -254,21 +253,22 @@ Stringent: exclude variants with a QUAL less than 30 or less than 10 total read 
 
 ```bash
 # Gentle Filtering
+INPUT_VCF="bcftools_output/sacCer3.raw.vcf.gz"
+VCF_PREFIX="sacCer3"
+
 bcftools filter \
-    -i 'TYPE="snp"' \
     -e 'QUAL < 20 || INFO/DP < 5' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
-    "bcftools_output/normalized/${VCF_PREFIX}_gentle.norm.vcf.gz"
+    "INPUT_VCF"
 # Stringent Filtering
 bcftools filter \
-    -i 'TYPE="snp"' \
     -e 'QUAL < 30 || INFO/DP < 10 || INFO/MQ < 40' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
-    "bcftools_output/normalized/${VCF_PREFIX}_stringent.norm.vcf.gz"
+    "INPUT_VCF"
 ```
 
 ```bash
@@ -284,9 +284,9 @@ bcftools stats \
 
 ### Results
 
-bcftools stats report path and name for lenient filtering: `_______`
+bcftools stats report path and name for lenient filtering: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered`
 
-bcftools stats report path and name: for stringent filtering: `_______`
+bcftools stats report path and name: for stringent filtering: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered`
 
 | Sample | SNP records raw | SNP records gentle | SNP records stringent |
 | --- | --- | --- | --- |
@@ -300,6 +300,10 @@ bcftools stats report path and name: for stringent filtering: `_______`
 ### Commands
 
 Link to the provided evaluate_snps_v4.py and truth_snps.vcf. Find the precision, recall and F1 for gently filtered and stringently filtered SNP sets.
+```bash
+ln -s /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py
+ln -s /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf
+```
 
 Example of how to run evaluate_snps_v4.py:
 
