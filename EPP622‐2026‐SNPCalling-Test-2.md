@@ -241,14 +241,6 @@ bcftools mpileup \
 
 ```
 
-### Results
-
-| Sample | Raw records | SNP records | Indel records | Multiallelic records |
-| --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- |
-| B | \- | \- | \- | \- |
-| C | \- | \- | \- | \- |
-| D | \- | \- | \- | \- |
 
 ## Step 5: Filtering (bcftools filter)
 
@@ -297,12 +289,12 @@ bcftools stats report path and name for lenient filtering: `/lustre/isaac24/proj
 
 bcftools stats report path and name: for stringent filtering: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered`
 
-| Sample | SNP records raw | SNP records gentle | SNP records stringent |
-| --- | --- | --- | --- |
-| A | \- | \- | \- |
-| B | \- | \- | \- |
-| C | \- | \- | \- |
-| D | \- | \- | \- |
+| VCF | number of SNPs |
+| --- | --- |
+| raw | 5038 | 
+| gentle | 5038 |
+| stringent | 5038 | 
+
 
 ## Step 6: Evaluation Against the Truth Set
 
