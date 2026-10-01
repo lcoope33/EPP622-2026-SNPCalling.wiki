@@ -311,20 +311,196 @@ Example of how to run evaluate_snps_v4.py:
 #Gentle filtering check
 python3 evaluate_snps_v4.py \
     --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_gentle.filtered.vcf.gz \
-    --all-samples --tag strict --SNP_check SNP_check
+    --all-samples --tag strict --outdir gentle_SNP_check
 
 #Stringet filtering check
 python3 evaluate_snps_v4.py \
-    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_stringnet.filtered.vcf.gz \
-    --all-samples --tag strict --SNP_check SNP_check
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_stringent.filtered.vcf.gz \
+    --all-samples --tag strict --outdir stringnet_SNP_check
 ```
 
 ## Directory structure
 
-From `this folder` that holds all my analysis, here is the directory structure (paste the output of: `tree .`):
+From `Data` that holds all my analysis, here is the directory structure (output of: `tree .`):
 
 ```
-#output of tree command:
+.
+├── bcftools_output
+│   ├── filtered
+│   │   ├── sacCer3_gentle.filtered.stats.txt
+│   │   ├── sacCer3_gentle.filtered.vcf.gz
+│   │   ├── sacCer3_stringent.filtered.stats.txt
+│   │   └── sacCer3_stringent.filtered.vcf.gz
+│   └── sacCer3.raw.vcf.gz
+├── bwa_mem.sh
+├── bwa_output
+│   ├── multiqc_data
+│   │   ├── multiqc_citations.txt
+│   │   ├── multiqc_data.json
+│   │   ├── multiqc_general_stats.txt
+│   │   ├── multiqc.log
+│   │   ├── multiqc_samtools_coverage.txt
+│   │   ├── multiqc_samtools_flagstat.txt
+│   │   ├── multiqc_samtools_stats.txt
+│   │   ├── multiqc_software_versions.txt
+│   │   ├── multiqc_sources.txt
+│   │   ├── samtools_alignment_plot.txt
+│   │   ├── samtools-coverage_Bases.txt
+│   │   ├── samtools-coverage_BQ.txt
+│   │   ├── samtools-coverage_Coverage.txt
+│   │   ├── samtools-coverage_Mean_depth.txt
+│   │   ├── samtools-coverage_MQ.txt
+│   │   ├── samtools-coverage_Reads.txt
+│   │   ├── samtools-coverage-table.txt
+│   │   ├── samtools-flagstat-dp.txt
+│   │   └── samtools-stats-dp.txt
+│   ├── multiqc_report_bwamem.html
+│   ├── Sample_A.coverage.txt
+│   ├── Sample_A.flagstat.txt
+│   ├── Sample_A.sorted.bam
+│   ├── Sample_A.sorted.bam.bai
+│   ├── Sample_A.stats.txt
+│   ├── Sample_B.coverage.txt
+│   ├── Sample_B.flagstat.txt
+│   ├── Sample_B.sorted.bam
+│   ├── Sample_B.sorted.bam.bai
+│   ├── Sample_B.stats.txt
+│   ├── Sample_C.coverage.txt
+│   ├── Sample_C.flagstat.txt
+│   ├── Sample_C.sorted.bam
+│   ├── Sample_C.sorted.bam.bai
+│   ├── Sample_C.stats.txt
+│   ├── Sample_D.coverage.txt
+│   ├── Sample_D.flagstat.txt
+│   ├── Sample_D.sorted.bam
+│   ├── Sample_D.sorted.bam.bai
+│   └── Sample_D.stats.txt
+├── evaluate_snps_v4.py -> /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py
+├── fastp_output
+│   ├── multiqc_data
+│   │   ├── fastp_filtered_reads_plot.txt
+│   │   ├── fastp-insert-size-plot.txt
+│   │   ├── fastp-seq-content-gc-plot_Read_1_After_filtering.txt
+│   │   ├── fastp-seq-content-gc-plot_Read_1_Before_filtering.txt
+│   │   ├── fastp-seq-content-gc-plot_Read_2_After_filtering.txt
+│   │   ├── fastp-seq-content-gc-plot_Read_2_Before_filtering.txt
+│   │   ├── fastp-seq-content-n-plot_Read_1_After_filtering.txt
+│   │   ├── fastp-seq-content-n-plot_Read_1_Before_filtering.txt
+│   │   ├── fastp-seq-content-n-plot_Read_2_After_filtering.txt
+│   │   ├── fastp-seq-content-n-plot_Read_2_Before_filtering.txt
+│   │   ├── fastp-seq-quality-plot_Read_1_After_filtering.txt
+│   │   ├── fastp-seq-quality-plot_Read_1_Before_filtering.txt
+│   │   ├── fastp-seq-quality-plot_Read_2_After_filtering.txt
+│   │   ├── fastp-seq-quality-plot_Read_2_Before_filtering.txt
+│   │   ├── multiqc_citations.txt
+│   │   ├── multiqc_data.json
+│   │   ├── multiqc_fastp.txt
+│   │   ├── multiqc_general_stats.txt
+│   │   ├── multiqc.log
+│   │   ├── multiqc_software_versions.txt
+│   │   └── multiqc_sources.txt
+│   ├── multiqc_report_fastp.html
+│   ├── Sample_A_R1.fastp.html
+│   ├── Sample_A_R1.fastp.json
+│   ├── Sample_A_R1.trimmed.fastq.gz
+│   ├── Sample_A_R2.trimmed.fastq.gz
+│   ├── Sample_B_R1.fastp.html
+│   ├── Sample_B_R1.fastp.json
+│   ├── Sample_B_R1.trimmed.fastq.gz
+│   ├── Sample_B_R2.trimmed.fastq.gz
+│   ├── Sample_C_R1.fastp.html
+│   ├── Sample_C_R1.fastp.json
+│   ├── Sample_C_R1.trimmed.fastq.gz
+│   ├── Sample_C_R2.trimmed.fastq.gz
+│   ├── Sample_D_R1.fastp.html
+│   ├── Sample_D_R1.fastp.json
+│   ├── Sample_D_R1.trimmed.fastq.gz
+│   └── Sample_D_R2.trimmed.fastq.gz
+├── fastqc_output
+│   ├── multiqc_data
+│   │   ├── fastqc_adapter_content_plot.txt
+│   │   ├── fastqc_overrepresented_sequences_plot.txt
+│   │   ├── fastqc_per_base_n_content_plot.txt
+│   │   ├── fastqc_per_base_sequence_quality_plot.txt
+│   │   ├── fastqc_per_sequence_gc_content_plot_Counts.txt
+│   │   ├── fastqc_per_sequence_gc_content_plot_Percentages.txt
+│   │   ├── fastqc_per_sequence_quality_scores_plot.txt
+│   │   ├── fastqc_sequence_counts_plot.txt
+│   │   ├── fastqc_sequence_duplication_levels_plot.txt
+│   │   ├── fastqc-status-check-heatmap.txt
+│   │   ├── fastqc_top_overrepresented_sequences_table.txt
+│   │   ├── multiqc_citations.txt
+│   │   ├── multiqc_data.json
+│   │   ├── multiqc_fastqc.txt
+│   │   ├── multiqc_general_stats.txt
+│   │   ├── multiqc.log
+│   │   ├── multiqc_software_versions.txt
+│   │   └── multiqc_sources.txt
+│   ├── multiqc_report_fastqc.html
+│   ├── Sample_A_R1_fastqc.html
+│   ├── Sample_A_R1_fastqc.zip
+│   ├── Sample_A_R2_fastqc.html
+│   ├── Sample_A_R2_fastqc.zip
+│   ├── Sample_B_R1_fastqc.html
+│   ├── Sample_B_R1_fastqc.zip
+│   ├── Sample_B_R2_fastqc.html
+│   ├── Sample_B_R2_fastqc.zip
+│   ├── Sample_C_R1_fastqc.html
+│   ├── Sample_C_R1_fastqc.zip
+│   ├── Sample_C_R2_fastqc.html
+│   ├── Sample_C_R2_fastqc.zip
+│   ├── Sample_D_R1_fastqc.html
+│   ├── Sample_D_R1_fastqc.zip
+│   ├── Sample_D_R2_fastqc.html
+│   └── Sample_D_R2_fastqc.zip
+├── filtering_stats.sh
+├── gentle_SNP_check
+│   ├── Sample_A_strict_false_negatives.tsv
+│   ├── Sample_A_strict_false_positives.tsv
+│   ├── Sample_A_strict_genotype_confusion.tsv
+│   ├── Sample_B_strict_false_negatives.tsv
+│   ├── Sample_B_strict_false_positives.tsv
+│   ├── Sample_B_strict_genotype_confusion.tsv
+│   ├── Sample_C_strict_false_negatives.tsv
+│   ├── Sample_C_strict_false_positives.tsv
+│   ├── Sample_C_strict_genotype_confusion.tsv
+│   ├── Sample_D_strict_false_negatives.tsv
+│   ├── Sample_D_strict_false_positives.tsv
+│   ├── Sample_D_strict_genotype_confusion.tsv
+│   └── summary_all_runs.tsv
+├── sacCer3.fa -> /lustre/isaac24/proj/UTK0505/test2/ref/sacCer3.fa
+├── sacCer3.fa.0123
+├── sacCer3.fa.amb
+├── sacCer3.fa.ann
+├── sacCer3.fa.bwt.2bit.64
+├── sacCer3.fa.fai
+├── sacCer3.fa.pac
+├── Sample_A_R1.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_A_R1.fastq.gz
+├── Sample_A_R2.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_A_R2.fastq.gz
+├── Sample_B_R1.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_B_R1.fastq.gz
+├── Sample_B_R2.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_B_R2.fastq.gz
+├── Sample_C_R1.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_C_R1.fastq.gz
+├── Sample_C_R2.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_C_R2.fastq.gz
+├── Sample_D_R1.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_D_R1.fastq.gz
+├── Sample_D_R2.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_D_R2.fastq.gz
+├── stringnet_SNP_check
+│   ├── Sample_A_strict_false_negatives.tsv
+│   ├── Sample_A_strict_false_positives.tsv
+│   ├── Sample_A_strict_genotype_confusion.tsv
+│   ├── Sample_B_strict_false_negatives.tsv
+│   ├── Sample_B_strict_false_positives.tsv
+│   ├── Sample_B_strict_genotype_confusion.tsv
+│   ├── Sample_C_strict_false_negatives.tsv
+│   ├── Sample_C_strict_false_positives.tsv
+│   ├── Sample_C_strict_genotype_confusion.tsv
+│   ├── Sample_D_strict_false_negatives.tsv
+│   ├── Sample_D_strict_false_positives.tsv
+│   ├── Sample_D_strict_genotype_confusion.tsv
+│   └── summary_all_runs.tsv
+├── truth_snps.vcf -> /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf
+└── variant_calling.sh
+
+10 directories, 164 files
 ```
 
 ### Results
