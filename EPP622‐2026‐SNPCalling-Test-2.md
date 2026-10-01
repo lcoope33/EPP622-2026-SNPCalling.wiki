@@ -255,16 +255,16 @@ Stringent: exclude variants with a QUAL less than 30 or less than 10 total read 
 ```bash
 # Gentle Filtering
 bcftools filter \
-    -i 'TYPE="snp"'
-    -e 'QUAL < 20 || FORMAT/DP < 5 || FORMAT/DP > 100' \
+    -i 'TYPE="snp"' \
+    -e 'QUAL < 20 || INFO/DP < 5' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
     "bcftools_output/normalized/${VCF_PREFIX}_gentle.norm.vcf.gz"
 # Stringent Filtering
 bcftools filter \
-    -i 'TYPE="snp" & INFO/MQ>=40 & FORMAT/DP>=10'
-    -e 'QUAL < 30' \
+    -i 'TYPE="snp"' \
+    -e 'QUAL < 30 || INFO/DP < 10 || INFO/MQ < 40' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
