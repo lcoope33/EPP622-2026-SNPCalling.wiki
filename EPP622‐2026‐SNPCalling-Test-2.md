@@ -320,6 +320,23 @@ python3 evaluate_snps_v4.py \
     --all-samples --tag strict --outdir stringnet_SNP_check
 ```
 
+### Results
+
+| Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | unfiltered | \- | \- | \- | \- | \- | \- |
+| A | gentle | 4867 | 1 | 133 | 0.9998 | 0.9734 | 0.9864 |
+| A | strict | \- | \- | \- | \- | \- | \- |
+| B | unfiltered | \- | \- | \- | \- | \- | \- |
+| B | gentle | 4398 | 31 | 602 | 0.993 | 0.8796 | 0.9329 |
+| B | strict | \- | \- | \- | \- | \- | \- |
+| C | unfiltered | \- | \- | \- | \- | \- | \- |
+| C | gentle | 4866 | 3 | 134 | 0.994 | 0.9732 | 0.9861 |
+| C | strict | \- | \- | \- | \- | \- | \- |
+| D | unfiltered | \- | \- | \- | \- | \- | \- |
+| D | gentle | 4822 | 134 | 178 | 0.973 | 0.9644 | 0.9687 |
+| D | strict | \- | \- | \- | \- | \- | \- |
+
 ## Directory structure
 
 From `Data` that holds all my analysis, here is the directory structure (output of: `tree .`):
@@ -504,22 +521,7 @@ From `Data` that holds all my analysis, here is the directory structure (output 
 10 directories, 164 files
 ```
 
-### Results
 
-| Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A | unfiltered | \- | \- | \- | \- | \- | \- |
-| A | gentle | \- | \- | \- | \- | \- | \- |
-| A | strict | \- | \- | \- | \- | \- | \- |
-| B | unfiltered | \- | \- | \- | \- | \- | \- |
-| B | gentle | \- | \- | \- | \- | \- | \- |
-| B | strict | \- | \- | \- | \- | \- | \- |
-| C | unfiltered | \- | \- | \- | \- | \- | \- |
-| C | gentle | \- | \- | \- | \- | \- | \- |
-| C | strict | \- | \- | \- | \- | \- | \- |
-| D | unfiltered | \- | \- | \- | \- | \- | \- |
-| D | gentle | \- | \- | \- | \- | \- | \- |
-| D | strict | \- | \- | \- | \- | \- | \- |
 
 ## Assignment Analysis - Questions to answer
 
