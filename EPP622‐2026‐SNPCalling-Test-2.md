@@ -196,10 +196,10 @@ MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/
 
 | Sample | % mapped | % properly paired | Mean depth |
 | --- | --- | --- | --- |
-| A | \- | \- | \- |
-| B | \- | \- | \- |
-| C | \- | \- | \- |
-| D | \- | \- | \- |
+| A | 100 | 100 | 20.0x |
+| B | 100 | 100 | 4.0x |
+| C | 100 | 100 | 16.4x |
+| D | 100 | 100 | 19.1x |
 
 ## Step 4: Variant Calling (bcftools mpileup + call)
 
@@ -242,7 +242,6 @@ bcftools mpileup \
 ```
 
 ### Results
-bcftools stats report path and name: `_______`
 
 | Sample | Raw records | SNP records | Indel records | Multiallelic records |
 | --- | --- | --- | --- | --- |
