@@ -182,7 +182,7 @@ mv bwa_output/multiqc_report.html bwa_output/multiqc_report_bwamem.html
 
 
 ### Results
-MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastp_output/multiqc_report_bwamem.html`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bwa_output/multiqc_report_bwamem.html`
 
 | Sample | % mapped | % properly paired | Mean depth |
 | --- | --- | --- | --- |
