@@ -56,10 +56,14 @@ MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/
 
 | Sample | Total reads | Total bases | Average read length | Quality Issues? |
 | --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- |
-| B | \- | \- | \- | \- |
-| C | \- | \- | \- | \- |
-| D | \- | \- | \- | \- |
+| A_R1 | 804650 | 120697500 | 150 | All Good |
+| A_R2 | 804650 | 120697500 | 150 | All Good |
+| B_R1 | 160930 | 24139500 | 150 | Low-Coverage |
+| B_R2 | 160930 | 24139500 | 150 | Low-Coverage |
+| C_R1 | 788629 | 120697500  | 150| Poly-G |
+| C_R2 | 788629 | 120697500  | 150| Poly-G |
+| D_R1 | 804650 | 120697500 | 150 | Low-Qual |
+| D_R2 | 804650 | 120697500 | 150 | Low-Qual |
 
 ## Step 2: Read Trimming and Filtering (fastp)
 
@@ -94,19 +98,18 @@ mv fastp_output/multiqc_report.html fastp_output/multiqc_report_fastp.html
 
 MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/fastp_output/multiqc_report_fastp.html`
 
-| Sample | Total reads | Total bases | Average read length | Quality Issues? |
-| --- | --- | --- | --- | --- |
-| A | 804650 | 120685966 | 150 | - |
-| B | 160930 | 24138101 | 150 | \- |
-| C | 788629 | 99262858  | 150| \- |
-| D | 804650 | 120667096 | 150 | \- |
 
-| Sample | Reads before | Reads after | Mean length before | Mean length after | Average Genome Coverage After |
-| --- | --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- | \- |
-| B | \- | \- | \- | \- | \- |
-| C | \- | \- | \- | \- | \- |
-| D | \- | \- | \- | \- | \- |
+| Sample | Reads before | Reads after | Mean length before | Mean length after |
+| --- | --- | --- | --- | --- |
+| A_R1 | 804650 | 804650 | 120697500 | 150 | 
+| A_R2 | 804650 | 804650 | 120697500 | 150 | 
+| B_R1 | 160930 | 160930 | 24139500 | 150 | 
+| B_R2 | 160930 | 160930 | 24139500 | 150 | 
+| C_R1 | 788629 | 788629 | 120697500  | 125.9 | 
+| C_R2 | 788629 | 788629 | 120697500  | 125.8 | 
+| D_R1 | 804650 | 804650 | 120697500 | 150 | 
+| D_R2 | 804650 | 804650 | 120697500 | 150 | 
+
 
 ## Step 3: Alignment (bwa-mem2 + samtools)
 
