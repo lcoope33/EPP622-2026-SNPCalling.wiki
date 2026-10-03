@@ -253,34 +253,56 @@ Gentle: exclude variants with a QUAL less than 20 or less than 5 total read dept
 Stringent: exclude variants with a QUAL less than 30 or less than 10 total read depth across all samples or a site level mapping quality (root mean square) of less than 40
 
 ```bash
-# Gentle Filtering
-INPUT_VCF="bcftools_output/sacCer3.raw.vcf.gz"
 VCF_PREFIX="sacCer3"
+INPUT_VCF="bcftools_output/${VCF_PREFIX}.raw.vcf.gz"
+
+# Gentle Filtering
 
 bcftools filter \
     -e 'QUAL < 20 || INFO/DP < 5' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
-    "INPUT_VCF"
+    "$INPUT_VCF"
+
+# Keep only variants that PASS the filter
+bcftools view \
+    -f PASS \
+    -Oz \
+    -o "bcftools_output/filtered/${VCF_PREFIX}_gentle.PASS.vcf.gz" \
+    "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz"
+
+bcftools index \
+    "bcftools_output/filtered/${VCF_PREFIX}_gentle.PASS.vcf.gz"
+
+# Stats
+bcftools stats \
+    "bcftools_output/filtered/${VCF_PREFIX}_gentle.PASS.vcf.gz" \
+    > "bcftools_output/filtered/${VCF_PREFIX}_gentle.PASS.stats.txt"
+
 # Stringent Filtering
+
 bcftools filter \
     -e 'QUAL < 30 || INFO/DP < 10 || INFO/MQ < 40' \
     -s LOWQUAL \
     -Oz \
     -o "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
-    "INPUT_VCF"
-```
+    "$INPUT_VCF"
 
-```bash
-# Gentle
+# Keep only variants that PASS the filter
+bcftools view \
+    -f PASS \
+    -Oz \
+    -o "bcftools_output/filtered/${VCF_PREFIX}_stringent.PASS.vcf.gz" \
+    "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz"
+
+bcftools index \
+    "bcftools_output/filtered/${VCF_PREFIX}_stringent.PASS.vcf.gz"
+
+# Stats
 bcftools stats \
-    "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.vcf.gz" \
-    > "bcftools_output/filtered/${VCF_PREFIX}_gentle.filtered.stats.txt"
-#Stringent
-bcftools stats \
-    "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.vcf.gz" \
-    > "bcftools_output/filtered/${VCF_PREFIX}_stringent.filtered.stats.txt"
+    "bcftools_output/filtered/${VCF_PREFIX}_stringent.PASS.vcf.gz" \
+    > "bcftools_output/filtered/${VCF_PREFIX}_stringent.PASS.stats.txt"
 ```
 
 ### Results
@@ -292,8 +314,8 @@ bcftools stats report path and name: for stringent filtering: `/lustre/isaac24/p
 | VCF | number of SNPs |
 | --- | --- |
 | raw | 5038 | 
-| gentle | 5038 |
-| stringent | 5038 | 
+| gentle | 4868 |
+| stringent | 4784 | 
 
 
 ## Step 6: Evaluation Against the Truth Set
@@ -311,31 +333,36 @@ Example of how to run evaluate_snps_v4.py:
 ```bash
 #Gentle filtering check
 python3 evaluate_snps_v4.py \
-    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_gentle.filtered.vcf.gz \
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_gentle.PASS.vcf.gz \
     --all-samples --tag strict --outdir gentle_SNP_check
 
 #Stringet filtering check
 python3 evaluate_snps_v4.py \
-    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_stringent.filtered.vcf.gz \
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/filtered/sacCer3_stringent.PASS.vcf.gz \
     --all-samples --tag strict --outdir stringnet_SNP_check
+
+#Unfiltered check
+python3 evaluate_snps_v4.py \
+    --truth truth_snps.vcf --calls /lustre/isaac24/proj/UTK0505/lcoope33/Test2/Data/bcftools_output/sacCer3.raw.vcf.gz \
+    --all-samples --tag strict --outdir unfiltered_SNP_check
 ```
 
 ### Results
 
 | Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | unfiltered | \- | \- | \- | \- | \- | \- |
-| A | gentle | 4867 | 1 | 133 | 0.9998 | 0.9734 | 0.9864 |
-| A | strict | \- | \- | \- | \- | \- | \- |
-| B | unfiltered | \- | \- | \- | \- | \- | \- |
-| B | gentle | 4398 | 31 | 602 | 0.993 | 0.8796 | 0.9329 |
-| B | strict | \- | \- | \- | \- | \- | \- |
-| C | unfiltered | \- | \- | \- | \- | \- | \- |
-| C | gentle | 4866 | 3 | 134 | 0.994 | 0.9732 | 0.9861 |
-| C | strict | \- | \- | \- | \- | \- | \- |
-| D | unfiltered | \- | \- | \- | \- | \- | \- |
-| D | gentle | 4822 | 134 | 178 | 0.973 | 0.9644 | 0.9687 |
-| D | strict | \- | \- | \- | \- | \- | \- |
+| A | unfiltered | 4867 | 1 | 133 | 0.9998 | 0.9734 | 0.9864 |
+| A | gentle  | \- | \- | \- | \- | \- | \- |
+| A | strict | 4781 | 0 | 219 | 1.00 | 0.9562 | 0.9776 |
+| B | unfiltered | 4398 | 31 | 602 | 0.993 | 0.8796 | 0.9329 |
+| B | gentle | \- | \- | \- | \- | \- | \- |
+| B | strict | 4340 | 0 | 660 | 1.00 | 0.8680 | 0.9293 |
+| C | unfiltered | 4866 | 3 | 134 | 0.994 | 0.9732 | 0.9861 |
+| C | gentle | \- | \- | \- | \- | \- | \- |
+| C | strict | 4782 | 0 | 218 | 1.00 | 0.9564 | 0.9777 |
+| D | unfiltered | 4822 | 134 | 178 | 0.973 | 0.9644 | 0.9687 |
+| D | gentle | \- | \- | \- | \- | \- | \- |
+| D | strict | 4748 | 0 | 252 | 1.00 | 0.9496 | 0.9741 |
 
 ## Directory structure
 
@@ -345,10 +372,15 @@ From `Data` that holds all my analysis, here is the directory structure (output 
 .
 ├── bcftools_output
 │   ├── filtered
-│   │   ├── sacCer3_gentle.filtered.stats.txt
 │   │   ├── sacCer3_gentle.filtered.vcf.gz
-│   │   ├── sacCer3_stringent.filtered.stats.txt
-│   │   └── sacCer3_stringent.filtered.vcf.gz
+│   │   ├── sacCer3_gentle.PASS.stats.txt
+│   │   ├── sacCer3_gentle.PASS.vcf.gz
+│   │   ├── sacCer3_gentle.PASS.vcf.gz.csi
+│   │   ├── sacCer3_stringent.filtered.vcf.gz
+│   │   ├── sacCer3_stringent.PASS.stats.txt
+│   │   ├── sacCer3_stringent.PASS.vcf.gz
+│   │   └── sacCer3_stringent.PASS.vcf.gz.csi
+│   ├── sacCer3.raw.stats.txt
 │   └── sacCer3.raw.vcf.gz
 ├── bwa_mem.sh
 ├── bwa_output
@@ -516,9 +548,24 @@ From `Data` that holds all my analysis, here is the directory structure (output 
 │   ├── Sample_D_strict_genotype_confusion.tsv
 │   └── summary_all_runs.tsv
 ├── truth_snps.vcf -> /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf
+├── unfiltered_SNP_chec
+│   ├── Sample_A_strict_false_negatives.tsv
+│   ├── Sample_A_strict_false_positives.tsv
+│   ├── Sample_A_strict_genotype_confusion.tsv
+│   ├── Sample_B_strict_false_negatives.tsv
+│   ├── Sample_B_strict_false_positives.tsv
+│   ├── Sample_B_strict_genotype_confusion.tsv
+│   ├── Sample_C_strict_false_negatives.tsv
+│   ├── Sample_C_strict_false_positives.tsv
+│   ├── Sample_C_strict_genotype_confusion.tsv
+│   ├── Sample_D_strict_false_negatives.tsv
+│   ├── Sample_D_strict_false_positives.tsv
+│   ├── Sample_D_strict_genotype_confusion.tsv
+│   └── summary_all_runs.tsv
+├── unfiltered_SNP_check
 └── variant_calling.sh
 
-10 directories, 164 files
+12 directories, 182 files
 ```
 
 
