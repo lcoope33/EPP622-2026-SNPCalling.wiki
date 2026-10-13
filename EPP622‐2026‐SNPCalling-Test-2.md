@@ -352,7 +352,7 @@ python3 evaluate_snps_v4.py \
 | Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A | unfiltered | 4867 | 1 | 133 | 0.9998 | 0.9734 | 0.9864 |
-| A | gentle  | \- | \- | \- | \- | \- | \- |
+| A | gentle  | 4867 | 1 | 133 | 0.9998 | \- | \- |
 | A | strict | 4781 | 0 | 219 | 1.00 | 0.9562 | 0.9776 |
 | B | unfiltered | 4398 | 31 | 602 | 0.993 | 0.8796 | 0.9329 |
 | B | gentle | \- | \- | \- | \- | \- | \- |
