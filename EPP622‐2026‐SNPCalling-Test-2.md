@@ -591,8 +591,9 @@ Filtering SNP calls improves reliability by removing variants that do not meet q
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 <img width="1440" height="771" alt="False negative 1 Sample D" src="https://github.com/user-attachments/assets/d4d0567b-173c-4f7c-a8c0-ccd4d224d604" />
+Bcftools did not make a call at this position when there is a SNP variation with 9 reads (69%) support the alternative allele T and 4 reads (31%) support C.
 <img width="1440" height="771" alt="False negative 2 Sample D" src="https://github.com/user-attachments/assets/b1f00974-6b94-4a84-923a-111895859c2a" />
-From the truth check this position is not supposed to have a SNP, meaning the sequences most likely did not align correctly.
+Bcftools did not make a call at this position where SNP variation can be seen with 15 reads (88%) supporting G and 2 reads (12%) supporting A. Although the truth dataset indicates that the sample should be homozygous for A, most observed reads support the reference allele A which is most likely do to mis-aligned reads.
 <img width="1440" height="771" alt="False positive 1 Sample D" src="https://github.com/user-attachments/assets/fcc91c7b-35db-4166-8831-209daef8c758" />
 This call is likely a false positive because the alternate base does not appear consistently supported across the reads in the pileup and the reads do not fully cover this region, suggesting a sequencing or alignment artifact rather than a true variant.
 <img width="1440" height="771" alt="False positive 2 Sample D" src="https://github.com/user-attachments/assets/45bb23f8-04e8-476f-8105-c8124ce8a161" />
@@ -602,20 +603,25 @@ The SNP is likely a false positive because only 3 of 18 reads (17%) support C, w
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
-Model used:
+Model used: Claude Opus 5
 
-Date generated:
+Date generated: 9/11/2026
 
-Exact prompt:
+Exact prompt: Write a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired FASTQ and ending at a filtered VCF. Provide the output as a txt file
 
 Minimum one paragraph each.
 
 > Three things it got right.
+The script starts by creating an environment and installing the needed packages and dependencies, which I feel is very helpful because it is easy to miss those things. It accounts for haploidy. It explicitly sets ploidy to 1 in the GATK calling steps and explains why default diploid assumptions can produce misleading heterozygous calls for a haploid fungus. It includes quality checks before and after variant calling. It checks read quality, alignment and coverage, and recommends flagging samples that do not meet specified read-survival, duplication, or coverage criteria. 
 
 > Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.
+"Haploid-specific allele-fraction purge" The script uses bcftools +setGT based on allele depths and a 0.90 threshold. The script itself says the threshold may remove true signal in mixed or hybrid samples, but I would want to test how that affects false positives and negatives. It also includes two programs for variant calling, both gatk and bcftools. I do not believe this is necessary since we feel comfortable using bcftools alone for a fungal genome. It also has A LOT of filtering steps that I feel can be condensed into one.
 
 > How specifically would you assess the results of this pipeline for accuracy?
+Thankfully or unthankfully this script has a lot of analysis steps with output files so I can review the FastQC/MultiQC, inspect the VCF summary statistics, per-sample counts, and genotype depth and quality. As well as view it manually in IGV to check for calls in repeats or other hard-to-map regions.
 
 > What did the labs teach you that turned out to matter for evaluating the AI-generated code?
+This lab taught me that not all this code is necessary, especially the crazy amount of "hard" filtering. Starting with a more simple code is usually the right way and adjusting for each organism when needed. 
 
 > What is the value of learning about a computational genomics task before using AI for it — or is there none?
+Understanding the basic principles allows you to recognize errors and be able to fix them, as well as, evaluate results, and determine whether AI-generated commands and explanations are accurate. Learning the underlying concepts makes troubleshooting more efficient because you can ask more specific questions and evaluate potential solutions. I think we don't necessarily want to become independent of AI but to use it as a computational assistant while being able to correctly judge that the results are accurate and support valid biological conclusions.
